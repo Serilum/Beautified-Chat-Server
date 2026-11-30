@@ -1,9 +1,10 @@
 {
   "chat": {
     "parameters": [
+      "sender",
       "content"
     ],
-    "translation_key": "%s"
+    "translation_key": "%2$s"
   },
   "narration": {
     "parameters": [
