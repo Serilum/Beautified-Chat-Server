@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.ChatVisiblity;
 
 public class BeautifulChatEvent {
 	public static boolean onChatMessageSend(ServerPlayer receiver, OutgoingChatMessage outgoingChatMessage, boolean filtered, ChatType.Bound chatType) {
-		if (filtered || !Util.isPlayerChat(receiver, chatType)) {
+		if (!Util.isPlayerChat(receiver, chatType)) {
 			return false;
 		}
 
@@ -25,6 +25,10 @@ public class BeautifulChatEvent {
 		}
 
 		PlayerChatMessage playerChatMessage = outgoingPlayerMessage.message();
+		if (filtered && !playerChatMessage.filterMask().isEmpty()) {
+			return false;
+		}
+
 		ServerPlayer sender = receiver.level().getServer().getPlayerList().getPlayer(playerChatMessage.sender());
 		if (sender == null) {
 			return false;
