@@ -2,14 +2,15 @@ package com.serilum.beautifiedchatserver.cmd;
 
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.natamus.collective.functions.MessageFunctions;
+import net.minecraft.commands.arguments.StringArgument;
+import com.serilum.collective.functions.MessageFunctions;
 import com.serilum.beautifiedchatserver.util.Reference;
 import com.serilum.beautifiedchatserver.util.Util;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -18,7 +19,7 @@ import java.util.Optional;
 public class CommandBCS {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		for (String commandName : Arrays.asList(Reference.MOD_ID, "bcs")) {
-			dispatcher.register(Commands.literal(commandName).requires((iCommandSender) -> { return iCommandSender.permissions().hasPermission(Permissions.COMMANDS_ADMIN); })
+			dispatcher.register(Commands.literal(commandName).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
 				.executes((command) -> {
 					showUsage(command.getSource(), commandName);
 					return 1;
@@ -30,13 +31,13 @@ public class CommandBCS {
 				}))
 				.then(Commands.literal("rank")
 				.then(Commands.literal("create")
-				.then(Commands.argument("rank-name", StringArgumentType.string())
-				.then(Commands.argument("color", StringArgumentType.string())
-				.suggests(Util::suggestsColors)
+				.then(Commands.argument("rank-name", StringArgument.string())
+				.then(Commands.argument("color", StringArgument.string())
+				.suggests(SuggestionProviders.serverOnly((server, context, builder) -> Util.suggestsColors(builder)))
 				.executes((command) -> {
 					CommandSourceStack source = command.getSource();
-					String rankName = Util.norm(StringArgumentType.getString(command, "rank-name"));
-					String colourInput = StringArgumentType.getString(command, "color");
+					String rankName = Util.norm(StringArgument.getString(command, "rank-name"));
+					String colourInput = StringArgument.getString(command, "color");
 
 					ChatFormatting colour = Util.parseColor(colourInput);
 					if (colour == null) {
@@ -54,11 +55,11 @@ public class CommandBCS {
 					return 1;
 				}))))
 				.then(Commands.literal("remove")
-				.then(Commands.argument("rank-name", StringArgumentType.string())
-				.suggests(Util::suggestRanks)
+				.then(Commands.argument("rank-name", StringArgument.string())
+				.suggests(SuggestionProviders.serverOnly((server, context, builder) -> Util.suggestRanks(builder)))
 				.executes((command) -> {
 					CommandSourceStack source = command.getSource();
-					String rankName = Util.norm(StringArgumentType.getString(command, "rank-name"));
+					String rankName = Util.norm(StringArgument.getString(command, "rank-name"));
 
 					if (!Util.removeRank(rankName)) {
 						MessageFunctions.sendTranslatableMessage(source, "collective.beautifiedchatserver.message.rankdoesnotexist", true, ChatFormatting.RED, rankName);
@@ -75,13 +76,13 @@ public class CommandBCS {
 				})))
 				.then(Commands.literal("player")
 				.then(Commands.literal("add")
-				.then(Commands.argument("player-name", StringArgumentType.string())
-				.then(Commands.argument("rank-name", StringArgumentType.string())
-				.suggests(Util::suggestRanks)
+				.then(Commands.argument("player-name", StringArgument.string())
+				.then(Commands.argument("rank-name", StringArgument.string())
+				.suggests(SuggestionProviders.serverOnly((server, context, builder) -> Util.suggestRanks(builder)))
 				.executes((command) -> {
 					CommandSourceStack source = command.getSource();
-					String playerName = StringArgumentType.getString(command, "player-name");
-					String rankName = Util.norm(StringArgumentType.getString(command, "rank-name"));
+					String playerName = StringArgument.getString(command, "player-name");
+					String rankName = Util.norm(StringArgument.getString(command, "rank-name"));
 
 					Optional<String> optionalCurrentRank = Util.getRankOfPlayer(playerName);
 					if (optionalCurrentRank.isPresent() && Util.rankEquals(optionalCurrentRank.get(), rankName)) {
@@ -94,13 +95,13 @@ public class CommandBCS {
 					return 1;
 				}))))
 				.then(Commands.literal("remove")
-				.then(Commands.argument("player-name", StringArgumentType.string())
-				.then(Commands.argument("rank-name", StringArgumentType.string())
-				.suggests(Util::suggestRanks)
+				.then(Commands.argument("player-name", StringArgument.string())
+				.then(Commands.argument("rank-name", StringArgument.string())
+				.suggests(SuggestionProviders.serverOnly((server, context, builder) -> Util.suggestRanks(builder)))
 				.executes((command) -> {
 					CommandSourceStack source = command.getSource();
-					String playerName = StringArgumentType.getString(command, "player-name");
-					String rankName = Util.norm(StringArgumentType.getString(command, "rank-name"));
+					String playerName = StringArgument.getString(command, "player-name");
+					String rankName = Util.norm(StringArgument.getString(command, "rank-name"));
 
 					Optional<String> optionalCurrentRank = Util.getRankOfPlayer(playerName);
 					if (optionalCurrentRank.isEmpty() || !Util.rankEquals(optionalCurrentRank.get(), rankName)) {

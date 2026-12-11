@@ -1,6 +1,6 @@
 package com.serilum.beautifiedchatserver.events;
 
-import com.natamus.collective.functions.MessageFunctions;
+import com.serilum.collective.functions.MessageFunctions;
 import com.serilum.beautifiedchatserver.config.ConfigHandler;
 import com.serilum.beautifiedchatserver.util.Util;
 import net.minecraft.network.chat.ChatType;

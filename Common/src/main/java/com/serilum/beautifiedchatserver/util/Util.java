@@ -1,16 +1,14 @@
 package com.serilum.beautifiedchatserver.util;
 
 import com.google.gson.*;
-import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import com.natamus.collective.functions.ColourFunctions;
-import com.natamus.collective.functions.DataFunctions;
-import com.natamus.collective.functions.StringFunctions;
+import com.serilum.collective.functions.ColourFunctions;
+import com.serilum.collective.functions.DataFunctions;
+import com.serilum.collective.functions.StringFunctions;
 import com.serilum.beautifiedchatserver.config.ConfigHandler;
 import com.serilum.beautifiedchatserver.data.Chat;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -88,7 +86,7 @@ public class Util {
 			return colouredComponent.append(component.copy());
 		}
 
-		component.visit((style, text) -> {
+		component.visitUnbounded((style, text) -> {
 			colouredComponent.append(Component.literal(text).setStyle(style.withColor((TextColor)null)));
 			return Optional.empty();
 		}, Style.EMPTY);
@@ -195,7 +193,7 @@ public class Util {
 		return null;
 	}
 
-	public static CompletableFuture<Suggestions> suggestsColors(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+	public static CompletableFuture<Suggestions> suggestsColors(SuggestionsBuilder builder) {
 		for (ChatFormatting cf : ChatFormatting.values()) {
 			if (cf.ordinal() < 16) {
 				builder.suggest(cf.name().toLowerCase(Locale.ROOT));
@@ -391,7 +389,7 @@ public class Util {
 		}
 	}
 
-	public static CompletableFuture<Suggestions> suggestRanks(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+	public static CompletableFuture<Suggestions> suggestRanks(SuggestionsBuilder builder) {
 		JsonObject ranks = Util.readJsonObjectSafe(ranksPathString());
 		for (String key : sortedKeys(ranks)) {
 			builder.suggest(key);
